@@ -152,10 +152,12 @@ setTimeout(()=>root.classList.add('ready'),1800);
 
 // ---- keep playing when the app goes to the background ----
 // Some browsers pause the <audio> the moment the page is hidden; resume if that pause was not the user's.
-let hiddenAt=-1e9;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=performance.now();
- if(!au.paused)setTimeout(()=>{if(au.paused&&!au.ended&&document.hidden&&performance.now()-hiddenAt<2500)au.play().catch(()=>{})},150)}});
-au.addEventListener('pause',()=>{if(document.hidden&&!au.ended&&performance.now()-hiddenAt<2500)au.play().catch(()=>{});
+let hiddenAt=-1e9,resumes=0;
+// Only a pause that happens the instant the page is hidden is the browser's own; resume that ONE time.
+// A later pause (TikTok / another app taking the audio) is left alone so the two apps never fight over the sound.
+const quickResume=()=>{if(document.hidden&&au.paused&&!au.ended&&resumes<1&&performance.now()-hiddenAt<400){resumes++;au.play().catch(()=>{})}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=performance.now();resumes=0;if(!au.paused)setTimeout(quickResume,150)}});
+au.addEventListener('pause',()=>{quickResume();
  if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused'});
 au.addEventListener('play',()=>{if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing'});
 if('mediaSession'in navigator)try{navigator.mediaSession.setActionHandler('seekto',e=>{if(e.seekTime!=null)au.currentTime=e.seekTime})}catch{}

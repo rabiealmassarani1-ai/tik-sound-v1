@@ -78,7 +78,7 @@ function menu(tr){const m=$('menu'),b=(text,fn)=>el('button',{textContent:text,o
   b(t('delTrack'),async()=>{if(!confirm(t('sure')))return;await del('tracks',tr.id);for(const l of lists){l.ids=l.ids.filter(i=>i!==tr.id);await put('lists',l)}}),
   b(t('close'),()=>{}));m.showModal()}
 
-function play(i){const tr=byId.get(i);if(!tr)return;cur=i;URL.revokeObjectURL(url);url=URL.createObjectURL(tr.blob);au.src=url;au.play().catch(()=>{});
+function play(i){const tr=byId.get(i);if(!tr)return;cur=i;URL.revokeObjectURL(url);url=URL.createObjectURL(tr.blob);au.src=url;au.play().catch(()=>au.addEventListener('canplay',()=>au.play().catch(()=>{}),{once:true}));
  nowUI();
  if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:tr.title,artist:tr.artist,artwork:tr.cover?[{src:tr.coverURL||(tr.coverURL=URL.createObjectURL(tr.cover))}]:[]});
  markCur()}
@@ -86,8 +86,10 @@ function nowUI(){const k=byId.get(cur);$('now').replaceChildren(...(k?[el('b',{t
 function step(d,auto){let q=queue.filter(i=>byId.has(i));if(!q.length)return;let n=q.indexOf(cur)+d;
  if(shuffle&&q.length>1){do n=Math.floor(Math.random()*q.length);while(q[n]===cur)}
  else if(auto&&repeat==='off'&&n>=q.length)return;
- play(q[(n+q.length)%q.length])}
-au.onended=()=>{if(repeat==='one'){au.currentTime=0;au.play()}else step(1,true)};
+ const nx=q[(n+q.length)%q.length];if(auto&&nx===cur&&au.src){restart();return}
+ play(nx)}
+function restart(){au.currentTime=0;au.play().catch(()=>{})}
+au.onended=()=>{if(repeat==='one')restart();else step(1,true)};
 au.onplay=au.onpause=()=>{$('play').classList.toggle('pl',!au.paused);b_.classList.toggle('playing',!au.paused)};
 const fmt=s=>isFinite(s)?(s/60|0)+':'+String(s%60|0).padStart(2,'0'):'0:00';
 au.ontimeupdate=()=>{if(document.hidden)return;$('seek').value=au.currentTime/au.duration*100||0;$('t1').textContent=fmt(au.currentTime);$('t2').textContent=fmt(au.duration)};
@@ -95,7 +97,7 @@ $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.durati
 $('play').onclick=()=>{if(!cur){queue=shown().map(t=>t.id);if(queue[0])play(queue[0])}else au.paused?au.play():au.pause()};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('shuf').onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('on-ctl',shuffle);e.currentTarget.style.opacity=shuffle?1:.4};$('shuf').style.opacity=.4;
-const repUI=()=>{$('rep').dataset.m=repeat;$('rep').style.opacity=repeat==='off'?.4:1};
+const repUI=()=>{au.loop=repeat==='one';$('rep').dataset.m=repeat;$('rep').style.opacity=repeat==='off'?.4:1};
 $('rep').onclick=()=>{repeat={all:'one',one:'off',off:'all'}[repeat];localStorage.repeat=repeat;repUI()};
 if('mediaSession'in navigator)for(const[a,f]of Object.entries({play:()=>au.play(),pause:()=>au.pause(),nexttrack:()=>step(1),previoustrack:()=>step(-1)}))navigator.mediaSession.setActionHandler(a,f);
 

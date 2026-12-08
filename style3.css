@@ -1,0 +1,349 @@
+/* ================================================================
+   style3.css — themes (colour templates), new control buttons, animations
+   Loaded after style2.css. Nothing here changes layout logic.
+   ================================================================ */
+
+/* ---------- animatable colour tokens (so theme changes fade smoothly) ---------- */
+@property --tint{syntax:'<color>';inherits:true;initial-value:#4a2413}
+@property --pink{syntax:'<color>';inherits:true;initial-value:#ff8b8b}
+@property --gr{syntax:'<color>';inherits:true;initial-value:#1fa971}
+@property --accent{syntax:'<color>';inherits:true;initial-value:#ff8a4c}
+@property --btn{syntax:'<color>';inherits:true;initial-value:#ffffff}
+
+/* ---------- THEMES: colour templates only ----------
+   --tt     background tint (top of the gradient)
+   --cw     how much of the current cover colour is mixed into the tint
+   --accent active / highlight colour      --pink  headings + progress ring
+   --gr     settings gear                  --btn   primary buttons + selected chips */
+:root{
+  --tt:#4a2413;--cw:100%;--accent:#ff8a4c;--pink:#ff8b8b;--gr:#1fa971;--btn:#fff;--btn-ink:#000;
+  --tint:color-mix(in srgb,var(--cover,var(--tt)) var(--cw),var(--tt));
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --dy:18px;--sc:.97;--ps:.6;
+  transition:--tint 1s var(--ease),--pink .5s,--gr .5s,--accent .5s,--btn .5s;
+}
+[data-theme=classic]{--tt:#4a2413;--cw:100%;--accent:#ff8a4c;--pink:#ff8b8b;--gr:#1fa971;--btn:#fff}
+[data-theme=ocean]{--tt:#0a3d62;--cw:45%;--accent:#4cc9f0;--pink:#8fdcf5;--gr:#2bb8d9;--btn:var(--accent)}
+[data-theme=emerald]{--tt:#0f4d33;--cw:45%;--accent:#3ddc97;--pink:#9cebc2;--gr:#2fbf71;--btn:var(--accent)}
+[data-theme=violet]{--tt:#35195f;--cw:45%;--accent:#b388ff;--pink:#d4bfff;--gr:#8c6bff;--btn:var(--accent)}
+[data-theme=rose]{--tt:#5e1634;--cw:45%;--accent:#ff6b9d;--pink:#ffb3cd;--gr:#ff8fb1;--btn:var(--accent)}
+[data-theme=gold]{--tt:#5a3207;--cw:45%;--accent:#ffb02e;--pink:#ffd27a;--gr:#ff9e2c;--btn:var(--accent)}
+[data-theme=crimson]{--tt:#5c0e0e;--cw:45%;--accent:#ff5a5a;--pink:#ff9d9d;--gr:#ff7a45;--btn:var(--accent)}
+[data-theme=mono]{--tt:#2a2a2a;--cw:30%;--accent:#e6e6e6;--pink:#ffffff;--gr:#cfcfcf;--btn:var(--accent)}
+
+.t.on b,#msg,.on-ctl{color:var(--accent)}
+.g,.chip.on{background:var(--btn);color:var(--btn-ink)}
+.g:disabled{opacity:.5}
+
+/* ================================================================
+   CONTROL BUTTONS  (rounded "rewind / play / forward" style)
+   ================================================================ */
+#ctl button{padding:10px;-webkit-user-select:none;user-select:none}
+#ctl svg{fill:currentColor;display:block;margin:auto}
+#ctl svg.st,#down svg.st{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#ctl .st{width:24px;height:24px}
+
+#prev svg,#next svg{width:34px;height:18.7px;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+#next svg{transform:scaleX(-1)}
+.full #prev svg,.full #next svg{width:50px;height:27.5px}
+
+#ctl #play{position:relative;background:none;color:#fff;padding:0;border-radius:0}
+#play svg{position:absolute;inset:0;margin:auto;width:26px;height:26px;transition:opacity .25s,transform .5s var(--spring)}
+#play .i-play{stroke:currentColor;stroke-width:3.4;stroke-linejoin:round}
+#play .i-pause{opacity:0;transform:scale(.4) rotate(-45deg)}
+#play.pl .i-play{opacity:0;transform:scale(.4) rotate(45deg)}
+#play.pl .i-pause{opacity:1;transform:none}
+.full #play{width:76px;height:76px;background:none;color:#fff}
+.full #play svg{width:52px;height:52px}
+
+#rep .one{display:none}#rep[data-m=one] .one{display:block}
+#shuf,#rep{transition:opacity .3s,color .3s,transform .3s var(--spring)}
+
+#down{padding:8px 30px}
+#down svg{width:30px;height:30px;stroke-width:2.8;display:block;margin:auto}
+
+/* list: round "more" button like the first screenshot */
+.d{width:38px;height:38px;border-radius:50%;background:#ffffff14;color:#e6e6e6;padding:0;display:grid;place-items:center;flex:none}
+.d svg{width:22px;height:22px;fill:currentColor}
+
+/* ================================================================
+   SEEK BAR  (thick pill + round knob)
+   ================================================================ */
+#seek{-webkit-appearance:none;appearance:none;height:10px;border-radius:99px;margin:4px 0;outline:0;cursor:pointer;
+  background:linear-gradient(to right,#dcdcdc calc(9px + (100% - 18px)*var(--p,0)),#ffffff2e 0)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#ececec;box-shadow:0 1px 8px #0007;transition:transform .3s var(--spring)}
+#seek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#ececec;box-shadow:0 1px 8px #0007}
+#seek::-moz-range-track{background:transparent}
+#seek:active::-webkit-slider-thumb{transform:scale(1.3)}
+
+/* ================================================================
+   NAV: sliding selection pill
+   ================================================================ */
+nav{touch-action:none;transition:transform .5s var(--spring)}
+#pill{display:block;pointer-events:none;z-index:0;will-change:transform;position:absolute;top:5px;bottom:5px;inset-inline-start:5px;width:calc((100% - 10px)/3);border-radius:28px;background:#000000b0;
+  transform:translateX(calc(var(--n,0)*100%)) scale(var(--sx,1),var(--sy,1));
+  transition:transform .65s cubic-bezier(.34,1.3,.64,1),background-color .3s,box-shadow .3s,opacity .35s}
+[dir=rtl] #pill{transform:translateX(calc(var(--n,0)*-100%)) scale(var(--sx,1),var(--sy,1))}
+nav.x #pill{opacity:0}
+/* press & hold: the pill swells like iOS; drag to move it between tabs */
+nav.hold{transform:scale(1.03)}
+nav.hold #pill{background:#ffffff2e;box-shadow:0 6px 22px #0007,inset 0 0 0 1px #ffffff38}
+nav.js #pill{transition:background-color .3s,box-shadow .3s,opacity .35s;will-change:transform}
+nav.hold button:active{transform:none}
+nav.hold button.on:not(.pv){color:#ffffffb0}
+nav.hold button.on:not(.pv) svg{transform:none}
+nav button.pv{color:#fff}
+nav button.pv svg{transform:translateY(-1px) scale(1.14)}
+nav button{position:relative;z-index:1;transition:color .3s,transform .3s var(--spring)}
+nav button.on{background:none;color:#fff}
+nav button svg{transition:transform .5s var(--spring)}
+nav button.on svg{transform:translateY(-1px) scale(1.14)}
+#sbtn{transition:background-color .35s,transform .3s var(--spring)}
+
+/* ================================================================
+   EQUALIZER on the playing track
+   ================================================================ */
+.eq{display:flex;align-items:flex-end;gap:2.5px;width:18px;height:16px;flex:none}
+.eq i{flex:1;height:100%;border-radius:2px;background:var(--accent);transform-origin:bottom;transform:scaleY(.22);transition:transform .4s}
+.playing .eq i{animation:eq 1s ease-in-out infinite}
+.playing .eq i:nth-child(2){animation-duration:.8s;animation-delay:-.3s}
+.playing .eq i:nth-child(3){animation-duration:1.15s;animation-delay:-.6s}
+@keyframes eq{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(1)}}
+
+/* ================================================================
+   THEME PICKER (settings)
+   ================================================================ */
+#settings h2:not(:first-child){margin-top:26px}
+#themes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.th{position:relative;padding:8px;border-radius:20px;background:var(--glass);border:1px solid #ffffff22;text-align:start;
+  transition:transform .45s var(--spring),box-shadow .35s,border-color .35s}
+.th.on{transform:scale(1.025);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px #0006}
+.th .pv{display:block;position:relative;height:72px;border-radius:13px;overflow:hidden;background:linear-gradient(var(--tt),#000 135%)}
+.th .pv i{position:absolute;display:block}
+.th .a{inset-inline-start:10px;top:12px;width:46%;height:8px;border-radius:9px;background:var(--pink)}
+.th .b{inset-inline-start:10px;top:27px;width:30%;height:6px;border-radius:9px;background:#ffffff40}
+.th .c{inset-inline-start:10px;bottom:10px;width:46px;height:20px;border-radius:99px;background:var(--btn)}
+.th .d2{inset-inline-end:10px;bottom:10px;width:20px;height:20px;border-radius:50%;background:var(--accent)}
+.th .nm{display:block;margin-top:9px;padding:0 4px 2px;font-size:13px;font-weight:600}
+.th .ck{position:absolute;top:14px;inset-inline-end:14px;width:22px;height:22px;padding:3px;border-radius:50%;background:var(--accent);
+  fill:#000;stroke:none;opacity:0;transform:scale(.3);transition:opacity .25s,transform .5s var(--spring)}
+.th.on .ck{opacity:1;transform:none}
+input:not([type=range]){transition:box-shadow .3s,background-color .3s}
+input:not([type=range]):focus{outline:0;box-shadow:0 0 0 2px var(--accent)}
+
+/* ================================================================
+   ANIMATIONS
+   ================================================================ */
+@keyframes rise{from{opacity:0;transform:translateY(var(--dy)) scale(var(--sc))}}
+@keyframes pop{0%{opacity:0;transform:scale(var(--ps))}60%{opacity:1;transform:scale(1.05)}100%{transform:none}}
+@keyframes dock{from{opacity:0;transform:translateY(var(--dock,60px)) scale(var(--sc))}}
+@keyframes fullIn{from{opacity:0;transform:translateY(7%) scale(.94)}}
+
+/* page enter (class toggled by enter() in ui.js) */
+.in{animation:rise .7s var(--ease) backwards;animation-delay:calc(var(--d,0)*1ms)}
+#themes.in{animation:none}
+#themes.in .th{animation:rise .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*1ms + var(--k,0)*55ms)}
+
+/* track list */
+#list.anim .t{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms + 120ms)}
+.t{transition:background-color .25s}.t:active{background:#ffffff0d}
+#tabs.anim .chip.on{animation:pop .55s var(--spring)}
+#list>p{animation:rise .7s var(--ease) backwards}
+
+/* first launch: dock slides in */
+html:not(.ready) #bar{animation:dock .9s var(--ease) .15s backwards}
+html:not(.ready) nav{animation:dock .9s var(--ease) .3s backwards}
+html:not(.ready) #sbtn{animation:dock .9s var(--ease) .4s backwards;--dock:80px}
+
+/* now playing text + cover */
+#now>*{animation:rise .5s var(--ease) backwards}#now small{animation-delay:.06s}
+#art.swap{animation:pop .6s var(--spring)}
+.full #art{transition:transform .7s var(--spring),box-shadow .6s}
+body:not(.playing) .full #art{transform:scale(.88);box-shadow:0 10px 24px #0007}
+
+/* download card + status text */
+#prog{animation:rise .5s var(--ease)}
+#msg.flash{animation:rise .45s var(--ease)}
+
+/* buttons: springy press */
+button{transition:transform .3s var(--spring),background-color .25s,color .25s,opacity .3s}
+button:not(:disabled):active{transform:scale(.93)}
+#ctl button:active{transform:scale(.86)}
+#play:active{transform:scale(.9)}
+nav button:active{transform:scale(.92)}
+#sbtn:active{transform:scale(.9)}
+#gear svg{transition:transform .7s var(--spring)}
+#gear:active svg{transform:rotate(60deg)}
+body[data-p=settings] #gear svg{transform:rotate(120deg)}
+@media (hover:hover){.chip:hover{filter:brightness(1.18)}.t:hover{background:#ffffff08}.d:hover{background:#ffffff24}.th:hover{transform:translateY(-2px)}.th.on:hover{transform:scale(1.025)}}
+
+/* dialog (track menu) */
+dialog{opacity:0;transform:translateY(30px) scale(.95);
+  transition:opacity .28s,transform .5s var(--spring),overlay .5s allow-discrete,display .5s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(30px) scale(.95)}}
+dialog::backdrop{background:#0000;transition:background-color .35s,overlay .5s allow-discrete,display .5s allow-discrete}
+dialog[open]::backdrop{background:#000a}
+@starting-style{dialog[open]::backdrop{background:#0000}}
+dialog button{transition:background-color .2s,transform .3s var(--spring);border-radius:10px}
+dialog button:active{background:#ffffff1a;transform:scale(.98)}
+dialog[open] button{animation:rise .5s var(--ease) backwards}
+dialog button:nth-child(2){animation-delay:.04s}dialog button:nth-child(3){animation-delay:.08s}dialog button:nth-child(4){animation-delay:.12s}
+dialog button:nth-child(5){animation-delay:.16s}dialog button:nth-child(6){animation-delay:.2s}dialog button:nth-child(n+7){animation-delay:.24s}
+
+/* ================================================================
+   FULL PLAYER open / close  (iOS-like sheet: GPU transform only)
+   ================================================================ */
+#bar.full{-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:none;-webkit-user-select:none;user-select:none;will-change:transform}
+#bar.full{touch-action:pan-x;-webkit-user-select:none;user-select:none}
+.full #seek{touch-action:pan-x}
+#art{-webkit-user-drag:none;user-drag:none}
+#bar.opening{animation:sheetUp .6s cubic-bezier(.32,.72,0,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+#bar.back{animation:rise .45s var(--ease) backwards}
+
+/* ================================================================
+   reduced motion: keep gentle fades, drop movement
+   ================================================================ */
+@media (prefers-reduced-motion:reduce){
+  :root{--dy:0px;--sc:1;--ps:1;--dock:0px}
+  button:not(:disabled):active,#ctl button:active,#play:active{transform:none}
+  .th.on,.th:hover{transform:none}
+}
+
+/* ================================================================
+   LANGUAGE LIST (settings + welcome screen)
+   ================================================================ */
+.lang{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lang .chip{padding:13px 12px;text-align:center;font-size:15px;white-space:normal}
+
+/* ================================================================
+   FIRST-RUN WELCOME  (#ob, shown once; see "first-run welcome" in ui.js)
+   ================================================================ */
+#ob{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+  padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(var(--tint),#000 340px) #000;transition:opacity .45s,transform .45s var(--ease)}
+#ob[hidden]{display:none}
+#ob.out{opacity:0;transform:scale(1.04);pointer-events:none}
+body.ob-on{overflow:hidden}
+.ob-top{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px}
+.ob-top img{width:32px;height:32px;border-radius:9px}
+.ob-main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;margin:10px -20px 0;padding:0 20px;overscroll-behavior:contain}
+.ob-step{width:100%;max-width:420px;margin:auto;text-align:center;padding:14px 0}
+.ob-step[hidden]{display:none}
+.ob-step.show{animation:obIn .55s var(--ease) backwards}
+@keyframes obIn{from{opacity:0;transform:translateX(calc(var(--od,1)*var(--rt,1)*44px))}}
+[dir=rtl] #ob{--rt:-1}
+.ob-step h2{font-size:28px;line-height:1.2;margin:0 0 12px}
+.ob-step p{color:#ffffffbd;font-size:16px;line-height:1.55;margin:0 auto;max-width:340px}
+.ob-ic{width:124px;height:124px;border-radius:36px;margin:0 auto 30px;display:grid;place-items:center;background:var(--glass);
+  border:1px solid #ffffff22;box-shadow:0 18px 44px #0006,inset 0 0 40px color-mix(in srgb,var(--accent) 22%,transparent);animation:obFloat 4s ease-in-out infinite}
+.ob-ic svg{width:56px;height:56px;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes obFloat{50%{transform:translateY(-8px)}}
+.ob-pick p{margin-bottom:22px}
+.ob-pick .lang,.ob-pick #obThemes{text-align:start}
+#obThemes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ob-foot{padding-top:14px}
+#obDots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
+#obDots i{width:8px;height:8px;border-radius:99px;background:#ffffff40;transition:width .45s var(--spring),background-color .3s}
+#obDots i.on{width:26px;background:var(--accent)}
+.ob-btns{display:flex;gap:10px;max-width:420px;margin:0 auto}
+.ob-btns .chip{padding:15px 22px;font-weight:600}
+.ob-btns .g{flex:1;padding:15px 18px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.ob-ic{animation:none}#ob{transition:opacity .2s}#ob.out{transform:none}}
+
+/* ================================================================
+   TYPOGRAPHY  (Spotify-style: Circular-like geometric sans, white text, bold titles / regular subtitles)
+   Latin = Figtree, Arabic = IBM Plex Sans Arabic (Google Fonts, cached by sw.js for offline).
+   Change --sub if you want secondary lines dimmer (e.g. #ffffffb3).
+   ================================================================ */
+:root{--font:'Figtree','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--sub:#fff}
+*{font-family:var(--font)}
+body{color:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-size:16px;font-weight:400}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;color:#fff}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em;color:#fff}
+small,.full #tm{color:var(--sub)}
+#list>p{color:var(--sub)!important;font-size:16px;font-weight:500}
+input:not([type=range]){font-size:16px;font-weight:500;color:#fff}
+input::placeholder{color:#fff;opacity:.75;font-weight:500}
+.chip{font-size:14px;font-weight:500}
+.g{font-size:15px;font-weight:700;letter-spacing:.01em}
+/* track rows */
+.i b{font-size:16px;font-weight:500;line-height:1.3}
+.i small{font-size:14px;font-weight:400;line-height:1.35}
+/* mini player + full player */
+#now b{font-size:14px;font-weight:700;line-height:1.3}#now small{font-size:12px;font-weight:400}
+.full #now{font-size:inherit}
+.full #now b{font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.full #now small{font-size:16px;font-weight:400;margin-top:2px}
+#tm{font-size:12px;font-weight:500}
+/* bottom tabs */
+nav button{font-size:11px;font-weight:500;color:#fff;letter-spacing:.01em}
+nav button.on{font-weight:700}
+nav.hold button.on:not(.pv){color:#fff}
+.d{color:#fff}
+#msg{font-size:14px;font-weight:500}
+.th .nm{font-size:14px;font-weight:600}
+dialog{font-size:16px;font-weight:500}
+.ob-step h2{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.ob-step p{color:var(--sub);font-size:16px;font-weight:400}
+.ob-btns .chip{font-size:15px;font-weight:600}
+.ob-top{font-weight:800;font-size:18px}
+#pmsg,#pct{font-weight:600}
+/* Arabic: slightly heavier tracking-free look */
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] .ob-step h2,[dir=rtl] .full #now b{letter-spacing:0}
+
+/* ================================================================
+   PERFORMANCE: long lists render only what is on screen; entrance stagger limited to the first rows
+   ================================================================ */
+.t{content-visibility:auto;contain-intrinsic-size:auto 66px}
+#list.anim .t:nth-child(n+13){animation:none}
+
+
+/* ================================================================
+   v15: real line icons, favourites, device line, icon picker
+   ================================================================ */
+.ln{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+#msg{display:flex;align-items:center;gap:7px}#msg .ln{width:19px;height:19px;stroke-width:2.8}
+.chip.ico{display:inline-flex;align-items:center;gap:6px}.chip.ico .ln{width:16px;height:16px;vertical-align:0}
+.ph svg{width:24px;height:24px;color:#ffffff99}
+.t:not(.on) .eq{display:none}
+
+/* full player: title row with "more" + heart buttons, like the system player */
+#nr{display:contents}
+.rb{display:none;width:46px;height:46px;border-radius:50%;background:#ffffff1f;place-items:center;flex:none;color:#fff;padding:0}
+.rb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#more svg{fill:currentColor;stroke:none}
+.full #nr{display:flex;align-items:center;gap:10px;width:100%}
+.full .rb{display:grid}
+.full #now{flex:1;width:auto;min-width:0;text-align:start}.full #now small{text-align:start}
+#fav.on{color:var(--accent)}#fav.on svg{fill:currentColor;animation:pop .5s var(--spring)}
+
+/* connected device line */
+#dev{display:none;align-items:center;justify-content:center;gap:8px;max-width:100%;padding:8px 14px;border-radius:99px;color:#ffffffd0;font-size:14px;font-weight:600}
+.full #dev{display:flex}#dev .ln{width:20px;height:20px;vertical-align:0}#dev.ask{opacity:.65}
+#devn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* settings: icon picker */
+.hint{font-size:13px;opacity:.7;margin:-4px 0 12px}
+#icons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ic{position:relative;padding:8px 6px 7px;border-radius:20px;background:var(--glass);border:1px solid #ffffff22;text-align:center;
+  transition:transform .45s var(--spring),box-shadow .35s,border-color .35s}
+.ic img{display:block;width:100%;aspect-ratio:1;border-radius:0;-webkit-user-drag:none}
+.ic .nm{display:block;margin-top:6px;font-size:11px;font-weight:600;line-height:1.2;min-height:2.4em}
+.ic.on{transform:scale(1.03);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px #0006}
+.ic .ck{position:absolute;top:10px;inset-inline-end:10px;width:20px;height:20px;padding:3px;border-radius:50%;background:var(--accent);color:#000;stroke-width:3.2;
+  opacity:0;transform:scale(.3);transition:opacity .25s,transform .5s var(--spring)}
+.ic.on .ck{opacity:1;transform:none}
+#icons.in .ic{animation:rise .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*1ms + var(--k,0)*45ms)}
+
+/* ================================================================
+   v18: lighter + smoother
+   ================================================================ */
+body{transition:none}
+nav,#bar,#sbtn{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+:root{transition:--tint .6s var(--ease),--pink .4s,--gr .4s,--accent .4s,--btn .4s}
+button,summary{touch-action:manipulation}
+html{overscroll-behavior-y:none}
+#list.anim .t{animation-duration:.45s}
+#list.anim .t:nth-child(n+9){animation:none}
